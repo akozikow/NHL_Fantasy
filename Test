@@ -1,0 +1,26 @@
+import pandas as pd
+import requests
+import numpy as np
+
+response = requests.get('https://api-web.nhle.com/v1/player/8477506/landing')
+if response.status_code == 200:
+    data = response.json()
+else:
+    print(f'error: response code {response.status_code}')
+
+def get_player_stats(PlayerId):
+    response = requests.get(f'https://api-web.nhle.com/v1/player/{PlayerId}/landing')
+    if response.status_code == 200:
+        data = response.json()
+    else:
+        print(f'error: response code {response.status_code}')
+    rolling_df = pd.DataFrame()
+    for stats in data.get('seasonTotals'):
+        if (stats.get('leagueAbbrev') == ('NHL')) and stats.get('gameTypeId') == 2:
+            df = pd.DataFrame(stats)
+            rolling_df = pd.concat([rolling_df, df])
+    rolling_df = rolling_df.loc['default']
+    rolling_df = rolling_df.reset_index(drop=True)
+    return rolling_df
+
+print(get_player_stats(8477506))
